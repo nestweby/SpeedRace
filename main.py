@@ -1,9 +1,12 @@
 """Entry point for the Speed Race game."""
 
 import argparse
+from pathlib import Path
 
 from speed_race.config import GameConfig
 from speed_race.game import Game
+from speed_race.menu import MainMenu
+from speed_race.stats import StatsStore
 
 
 def parse_speed(value: str) -> float:
@@ -20,7 +23,7 @@ def parse_speed(value: str) -> float:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Аркадная гонка Speed Race")
-    parser.add_argument("--player", default="Игрок", help="имя игрока")
+    parser.add_argument("--player", help="имя игрока (запускает игру без меню)")
     parser.add_argument(
         "--speed",
         type=parse_speed,
@@ -38,17 +41,30 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    player_name = args.player.strip()
-    if not player_name:
-        raise SystemExit("Имя игрока не должно быть пустым.")
+    stats_path = Path(__file__).resolve().parent / "data" / "scores.json"
+    if args.player is None:
+        player_name = MainMenu(StatsStore(stats_path)).run()
+        if player_name is None:
+            return
+    else:
+        player_name = args.player.strip()
+        if not player_name:
+            raise SystemExit("Имя игрока не должно быть пустым.")
 
-    Game(
-        GameConfig(
+    config = GameConfig(
+        player_name=player_name,
+        speed_multiplier=args.speed,
+        difficulty=args.difficulty,
+    )
+    while Game(config).run():
+        player_name = MainMenu(StatsStore(stats_path)).run()
+        if player_name is None:
+            return
+        config = GameConfig(
             player_name=player_name,
             speed_multiplier=args.speed,
             difficulty=args.difficulty,
         )
-    ).run()
 
 
 if __name__ == "__main__":

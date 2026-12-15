@@ -37,3 +37,8 @@ class StatsStore:
 
     def best_score(self) -> int:
         return max((int(row["score"]) for row in self.load()), default=0)
+
+    def top_scores(self, limit: int = 10) -> list[dict[str, Any]]:
+        if limit < 0:
+            raise ValueError("Лимит таблицы рекордов не может быть отрицательным.")
+        return sorted(self.load(), key=lambda row: int(row["score"]), reverse=True)[:limit]

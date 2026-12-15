@@ -1,8 +1,9 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
+import pygame
 from speed_race.config import GameConfig
 from speed_race.entities import TrafficCar
 from speed_race.game import Game, HEIGHT
@@ -18,6 +19,26 @@ class GameTests(unittest.TestCase):
         game.player.change_lane(-1)
 
         self.assertEqual(game.player.lane, 0)
+
+    def test_game_over_m_returns_to_menu(self) -> None:
+        game = Game(GameConfig())
+        game.game_over = True
+        events = [pygame.event.Event(pygame.KEYDOWN, key=pygame.K_m)]
+
+        with (
+            patch("speed_race.game.pygame.init"),
+            patch("speed_race.game.pygame.display.set_mode"),
+            patch("speed_race.game.pygame.display.set_caption"),
+            patch(
+                "speed_race.game.pygame.time.Clock",
+                return_value=Mock(tick=Mock(return_value=16)),
+            ),
+            patch("speed_race.game.pygame.font.SysFont"),
+            patch("speed_race.game.pygame.event.get", return_value=events),
+            patch("speed_race.game.pygame.quit"),
+            patch.object(game, "_draw"),
+        ):
+            self.assertTrue(game.run())
 
     def test_each_traffic_flow_spawns_from_its_entry_edge(self) -> None:
         game = Game(GameConfig())

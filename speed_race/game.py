@@ -138,19 +138,20 @@ class Game:
             title = font.render("Авария!", True, (255, 105, 95))
             result = font.render(f"Ваш счёт: {int(self.score)}", True, (255, 255, 255))
             best = font.render(f"Рекорд: {self.stats.best_score()}", True, (255, 220, 100))
-            restart = font.render("Нажмите R, чтобы начать заново", True, (255, 255, 255))
+            restart = font.render("R — заново   M — меню   Esc — выход", True, (255, 255, 255))
             for text, y in ((title, 275), (result, 325), (best, 365), (restart, 425)):
                 screen.blit(text, text.get_rect(center=(WIDTH // 2, y)))
 
         pygame.display.flip()
 
-    def run(self) -> None:
+    def run(self) -> bool:
         pygame.init()
         screen = pygame.display.set_mode((WIDTH, HEIGHT))
         pygame.display.set_caption("Speed Race")
         clock = pygame.time.Clock()
         font = pygame.font.SysFont("arial", 24)
         running = True
+        return_to_menu = False
 
         try:
             while running:
@@ -163,6 +164,9 @@ class Game:
                             running = False
                         elif self.game_over and event.key == pygame.K_r:
                             self._reset_round()
+                        elif self.game_over and event.key == pygame.K_m:
+                            return_to_menu = True
+                            running = False
                         elif not self.game_over and event.key in (pygame.K_LEFT, pygame.K_a):
                             self.player.change_lane(-1)
                         elif not self.game_over and event.key in (pygame.K_RIGHT, pygame.K_d):
@@ -172,3 +176,5 @@ class Game:
                 self._draw(screen, font)
         finally:
             pygame.quit()
+
+        return return_to_menu

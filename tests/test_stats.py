@@ -27,6 +27,25 @@ class StatsStoreTests(unittest.TestCase):
             self.assertEqual(store.load(), [])
             self.assertEqual(store.best_score(), 0)
 
+    def test_top_scores_are_sorted_and_limited(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            store = StatsStore(Path(directory) / "scores.json")
+            store.record("Алекс", 12)
+            store.record("Мария", 25)
+            store.record("Олег", 18)
+
+            self.assertEqual(
+                [(row["player"], row["score"]) for row in store.top_scores(2)],
+                [("Мария", 25), ("Олег", 18)],
+            )
+
+    def test_top_scores_reject_negative_limit(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            store = StatsStore(Path(directory) / "scores.json")
+
+            with self.assertRaises(ValueError):
+                store.top_scores(-1)
+
 
 if __name__ == "__main__":
     unittest.main()
